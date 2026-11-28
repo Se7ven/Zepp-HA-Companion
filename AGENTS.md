@@ -170,7 +170,7 @@ for brightness / color-temp / target-temp / hvac-mode changes).
 - [x] Home page → call `GET_HUB` / `GET_AREA` / `CALL` from `app-side/`
 - [x] Entity list (areas → entities grouped by domain) with toggling
 - [x] Dedicated light/climate control cards on watch (brightness + color-temp steppers, target
-  temperature, hvac modes) opened from the area list
+  temperature, hvac modes) opened from the area list or a widget button (action `card_light`/`card_climate`)
 - [x] 6 customizable widget screens (label, size, position, shape, per-state colors, action)
 - [x] Decide: REST polling (no WebSocket in Zepp OS); areas via `/api/template`
 - [x] Caching and graceful degradation when HA is unreachable

@@ -100,6 +100,9 @@ Page(
     this.state.entity = p.entity || ''
     this.state.name = p.name || this.state.entity
     this.state.domain = splitEntity(this.state.entity).domain
+    // widget buttons can force a specific card layout ('light'/'climate');
+    // from the area list the card is chosen by the entity domain
+    this.state.card = p.card || ''
   },
 
   build() {
@@ -253,8 +256,9 @@ Page(
       })
     )
 
-    if (domain === 'light') this.renderLight(dev)
-    else if (domain === 'climate') this.renderClimate(dev)
+    const card = this.state.card || domain
+    if (card === 'light') this.renderLight(dev)
+    else if (card === 'climate') this.renderClimate(dev)
     else this.renderGeneric(dev)
   },
 

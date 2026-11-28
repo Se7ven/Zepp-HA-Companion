@@ -548,9 +548,23 @@ Page(
   },
 
   fireButton(ref) {
+    const action = ref.cfg.action || 'auto'
+    // card actions open the light/climate control card instead of calling HA
+    if (action === 'card_light' || action === 'card_climate') {
+      this.state.cardOpen = true
+      push({
+        url: 'page/device/index.page',
+        params: {
+          entity: ref.cfg.entity,
+          name: ref.cfg.label || ref.cfg.entity,
+          card: action === 'card_light' ? 'light' : 'climate',
+        },
+      })
+      return
+    }
     this.request({
       method: 'CALL',
-      params: { entity: ref.cfg.entity, action: ref.cfg.action || 'auto' },
+      params: { entity: ref.cfg.entity, action },
     })
       .then((result) => {
         if (result && result.ok) {
@@ -579,6 +593,13 @@ Page(
   },
 
   onResume() {
+    // returning from an opened control card: button states may have changed there
+    if (this.state.cardOpen) {
+      this.state.cardOpen = false
+      this.refresh()
+      this.startAutoRefresh()
+      return
+    }
     // returning to the page: refresh now if the data has aged past the interval
     if (Date.now() - (this.state.lastRefreshAt || 0) >= REFRESH_INTERVAL_MS) this.refresh()
     this.startAutoRefresh()

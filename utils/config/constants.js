@@ -81,6 +81,8 @@ export const ACTIONS = [
   { name: 'Run (fire / trigger)', value: 'run' },
   { name: 'Turn on', value: 'on' },
   { name: 'Turn off', value: 'off' },
+  { name: 'Light card', value: 'card_light' },
+  { name: 'Climate card', value: 'card_climate' },
 ]
 
 export const DEFAULT_BUTTON = {

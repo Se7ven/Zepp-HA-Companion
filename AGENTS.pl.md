@@ -175,7 +175,8 @@ docelowej / trybów hvac).
 - [x] Strona główna → wywołanie `GET_HUB` / `GET_AREA` / `CALL` z `app-side/`
 - [x] Lista encji (obszary → encje pogrupowane po domenach) z przełączaniem
 - [x] Dedykowane karty sterowania światłem/klimatem na zegarku (regulatory jasności i temperatury
-  barwowej, temperatura docelowa, tryby hvac), otwierane z listy encji
+  barwowej, temperatura docelowa, tryby hvac), otwierane z listy encji lub przyciskiem ekranu
+  widżetów (akcja `card_light`/`card_climate`)
 - [x] 6 konfigurowalnych ekranów widżetów (etykieta, rozmiar, pozycja, kształt, kolory dla on/off, akcja)
 - [x] Decyzja: odpytywanie REST (WebSocket w Zepp OS brak); obszary przez `/api/template`
 - [x] Buforowanie i łagodna degradacja, gdy HA jest niedostępny

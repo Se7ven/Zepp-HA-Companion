@@ -22,7 +22,8 @@ with **Amazfit** smartwatches running **Zepp OS**.
   buttons (2 rows).
 - **6 customizable widget screens** — swipe left/right from the hub. Every button is
   configured from the phone: label, shape, size, grid position, color (separately for the
-  ON and OFF state), and action (auto-toggle / trigger / turn on / turn off).
+  ON and OFF state), and action (auto-toggle / trigger / turn on / turn off, or open the
+  light/climate control card).
 - **Phone-side configuration** — inside the official Zepp App (App Settings): connection
   (HA URL + token), entity discovery, area & entity toggles, and the widget-screen editor.
 
