@@ -477,11 +477,11 @@ Page(
         const circle = btn.shape === 'circle'
         const iconText = container.createWidget(widget.TEXT, {
           x: px(g.x),
-          y: px(circle ? (hasLabel ? g.y + 8 : g.y) : g.y + (hasLabel ? 4 : 22)),
+          y: px(circle ? (hasLabel ? g.y + 20 : g.y) : g.y + (hasLabel ? 4 : 22)),
           w: px(g.w),
-          h: px(circle ? (hasLabel ? 44 : g.h) : hasLabel ? 52 : 56),
+          h: px(circle ? (hasLabel ? 36 : g.h) : hasLabel ? 52 : 56),
           text: icon,
-          text_size: px(hasLabel ? 40 : 44),
+          text_size: px(circle && hasLabel ? 36 : hasLabel ? 40 : 44),
           color: COLOR_TEXT,
           align_h: align.CENTER_H,
           align_v: align.CENTER_V,
@@ -490,12 +490,12 @@ Page(
         iconText.addEventListener(event.CLICK_DOWN, fireOnce)
         if (hasLabel) {
           const labelText = container.createWidget(widget.TEXT, {
-            x: px(circle ? g.x + 10 : g.x + 4),
+            x: px(circle ? g.x + 6 : g.x + 4),
             y: px(circle ? g.y + 56 : g.y + 60),
-            w: px(circle ? g.w - 20 : g.w - 8),
+            w: px(circle ? g.w - 12 : g.w - 8),
             h: px(circle ? 28 : 32),
             text: btn.label,
-            text_size: px(circle ? 18 : 20),
+            text_size: px(circle ? 13 : 20),
             color: COLOR_TEXT,
             align_h: align.CENTER_H,
             align_v: align.CENTER_V,
