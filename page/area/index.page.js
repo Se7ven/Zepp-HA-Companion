@@ -1,4 +1,5 @@
 import { createWidget, widget, align, text_style, prop, deleteWidget, event } from '@zos/ui'
+import { push } from '@zos/router'
 import { px } from '@zos/utils'
 import { getText } from '@zos/i18n'
 
@@ -313,6 +314,11 @@ Page(
       const now = Date.now()
       if (now - ref.lastFire < 500) return
       ref.lastFire = now
+      // light/climate get a dedicated control card instead of a plain toggle
+      if (ref.domain === 'light' || ref.domain === 'climate') {
+        push({ url: 'page/device/index.page', params: { entity: ref.entity, name: ref.name } })
+        return
+      }
       if (ref.actionable) this.fire(ref)
     }
     ref.widget = this.add(

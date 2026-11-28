@@ -16,6 +16,10 @@ ze smartwatchami **Amazfit** działającymi pod systemem **Zepp OS**.
 - **Ekran główny (hub)** — obszary Home Assistant włączone w ustawieniach; każdy otwiera
   listę encji pogrupowaną po typach (światła, przełączniki, sceny, skrypty, automatyzacje …)
   z przełączaniem po dotknięciu.
+- **Dedykowane karty światła i klimatu** — dotknięcie encji `light` lub `climate` otwiera
+  kartę sterowania zamiast zwykłego przełącznika: dla światła — regulatory jasności i
+  temperatury barwowej oraz przycisk włącz/wyłącz (3 wiersze); dla klimatu — regulator
+  temperatury docelowej i przyciski trybów włącz/wyłącz/auto (2 wiersze).
 - **6 konfigurowalnych ekranów widżetów** — przewijane swipe'em w lewo/prawo od huba. Każdy
   przycisk konfiguruje się z telefonu: etykieta, kształt, rozmiar, pozycja w siatce, kolor
   (oddzielnie dla stanu WŁ. i WYŁ.) oraz akcja (auto-przełącz / uruchom / włącz / wyłącz).

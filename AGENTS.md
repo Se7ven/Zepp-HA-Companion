@@ -130,6 +130,7 @@ app.json                # mini-app config (appId, apiVersion, targets, i18n)
 page/
   home/                 # hub + 6 swipeable widget screens (index.page.js)
   area/                 # entity list for one area, grouped by domain (index.page.js)
+  device/               # light/climate control card, opened from the area list (index.page.js)
   i18n/                 # UI translations (en-US.po, ru-RU.po, zh-CN.po)
 app-side/
   index.js              # HA REST bridge + discovery + settings sync (fetch via phone)
@@ -146,7 +147,10 @@ scripts/                # utility scripts
 ```
 
 Main data flow: settings app writes `ha_config`/`ha_sync` → side service `onSettingsChange` →
-`discover()` caches `ha_data` → watch requests `GET_HUB`/`GET_AREA`/`CALL` via zml.
+`discover()` caches `ha_data` → watch requests `GET_HUB`/`GET_AREA`/`CALL`/`GET_DEVICE`/
+`CALL_SERVICE` via zml (`GET_DEVICE` = single entity state + whitelisted attributes for the
+light/climate card; `CALL_SERVICE` = arbitrary HA `POST /api/services/<domain>/<service>` used
+for brightness / color-temp / target-temp / hvac-mode changes).
 
 ## Conventions
 
@@ -165,6 +169,8 @@ Main data flow: settings app writes `ha_config`/`ha_sync` → side service `onSe
 - [x] `setting/` — Zepp App settings screen (HA URL + token) writing to `settingsStorage`
 - [x] Home page → call `GET_HUB` / `GET_AREA` / `CALL` from `app-side/`
 - [x] Entity list (areas → entities grouped by domain) with toggling
+- [x] Dedicated light/climate control cards on watch (brightness + color-temp steppers, target
+  temperature, hvac modes) opened from the area list
 - [x] 6 customizable widget screens (label, size, position, shape, per-state colors, action)
 - [x] Decide: REST polling (no WebSocket in Zepp OS); areas via `/api/template`
 - [x] Caching and graceful degradation when HA is unreachable

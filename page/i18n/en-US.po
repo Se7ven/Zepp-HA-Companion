@@ -123,3 +123,24 @@ msgstr "Timers"
 
 msgid "area_none"
 msgstr "Unassigned"
+
+msgid "lbl_brightness"
+msgstr "Brightness"
+
+msgid "lbl_color_temp"
+msgstr "Color temp"
+
+msgid "card_on"
+msgstr "On"
+
+msgid "card_off"
+msgstr "Off"
+
+msgid "card_mode_on"
+msgstr "On"
+
+msgid "card_mode_off"
+msgstr "Off"
+
+msgid "card_mode_auto"
+msgstr "Auto"

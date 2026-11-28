@@ -123,3 +123,24 @@ msgstr "计时器"
 
 msgid "area_none"
 msgstr "未分区"
+
+msgid "lbl_brightness"
+msgstr "亮度"
+
+msgid "lbl_color_temp"
+msgstr "色温"
+
+msgid "card_on"
+msgstr "开"
+
+msgid "card_off"
+msgstr "关"
+
+msgid "card_mode_on"
+msgstr "开"
+
+msgid "card_mode_off"
+msgstr "关"
+
+msgid "card_mode_auto"
+msgstr "自动"

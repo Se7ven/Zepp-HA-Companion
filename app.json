@@ -29,7 +29,8 @@
         "page": {
           "pages": [
             "page/home/index.page",
-            "page/area/index.page"
+            "page/area/index.page",
+            "page/device/index.page"
           ]
         },
         "app-side": {

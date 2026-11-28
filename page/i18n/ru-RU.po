@@ -123,3 +123,24 @@ msgstr "Таймеры"
 
 msgid "area_none"
 msgstr "Без зоны"
+
+msgid "lbl_brightness"
+msgstr "Яркость"
+
+msgid "lbl_color_temp"
+msgstr "Цвет"
+
+msgid "card_on"
+msgstr "Вкл"
+
+msgid "card_off"
+msgstr "Выкл"
+
+msgid "card_mode_on"
+msgstr "Вкл"
+
+msgid "card_mode_off"
+msgstr "Выкл"
+
+msgid "card_mode_auto"
+msgstr "Авто"

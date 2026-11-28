@@ -16,6 +16,10 @@ with **Amazfit** smartwatches running **Zepp OS**.
 - **Hub screen** — the Home Assistant areas you enable in settings; each opens a list of
   entities grouped by type (lights, switches, scenes, scripts, automations, …) with
   tap-to-toggle.
+- **Dedicated light & climate cards** — tapping a `light` or `climate` entity opens a control
+  card instead of a plain toggle: lights get brightness and color-temperature steppers plus an
+  on/off button (3 rows); climates get a target-temperature stepper and on/off/auto mode
+  buttons (2 rows).
 - **6 customizable widget screens** — swipe left/right from the hub. Every button is
   configured from the phone: label, shape, size, grid position, color (separately for the
   ON and OFF state), and action (auto-toggle / trigger / turn on / turn off).

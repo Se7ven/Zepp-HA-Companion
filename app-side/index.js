@@ -404,6 +404,14 @@ function reply(res, data) {
   res(null, data)
 }
 
+// Copy only the whitelisted attributes (compact payload — zml chunks at ~3.5 KB)
+function pickAttrs(target, src, map) {
+  Object.keys(map).forEach((k) => {
+    const v = src[map[k]]
+    if (v !== undefined && v !== null) target[k] = v
+  })
+}
+
 AppSideService(
   BaseSideService({
     onInit() {
@@ -551,6 +559,74 @@ AppSideService(
               } else {
                 reply(res, { entities: [], error: String((error && error.message) || error) })
               }
+            })
+          break
+        }
+
+        case 'GET_DEVICE': {
+          // Detail card data for one entity (light/climate controls). Compact
+          // attribute subset only — the payload travels over the 3.5 KB zml chunk.
+          const ha = getHaConfig()
+          if (!ha) return reply(res, { error: 'NOT_CONFIGURED' })
+          const entity = params.entity
+          if (!entity) return reply(res, { error: 'NO_ENTITY' })
+          haFetch(ha, `/api/states/${encodeURIComponent(entity)}`)
+            .then((cur) => {
+              const a = (cur && cur.attributes) || {}
+              const { domain } = splitEntity(entity)
+              const dev = {
+                e: entity,
+                n: a.friendly_name || entity,
+                s: (cur && cur.state) || '',
+                on: isOn(domain, cur && cur.state),
+                a: {},
+              }
+              if (domain === 'light') {
+                pickAttrs(dev.a, a, {
+                  br: 'brightness',
+                  bpc: 'brightness_pct',
+                  ct: 'color_temp',
+                  ctk: 'color_temp_kelvin',
+                  ctmin: 'min_color_temp_kelvin',
+                  ctmax: 'max_color_temp_kelvin',
+                  mmin: 'min_mireds',
+                  mmax: 'max_mireds',
+                })
+              } else if (domain === 'climate') {
+                pickAttrs(dev.a, a, {
+                  cur: 'current_temperature',
+                  tgt: 'temperature',
+                  tl: 'target_temp_low',
+                  tmin: 'min_temp',
+                  tmax: 'max_temp',
+                  step: 'target_temp_step',
+                  modes: 'hvac_modes',
+                })
+              }
+              reply(res, { dev, error: null })
+            })
+            .catch((error) => {
+              logger.log('GET_DEVICE error', entity, error)
+              reply(res, { error: String((error && error.message) || error) })
+            })
+          break
+        }
+
+        case 'CALL_SERVICE': {
+          // Fire an explicit HA service with data (used by the device cards).
+          const ha = getHaConfig()
+          if (!ha) return reply(res, { ok: false, error: 'NOT_CONFIGURED' })
+          const service = String(params.service || '')
+          const data = params.data || {}
+          if (!/^[a-z_]+\.[a-z_]+$/.test(service) || !data.entity_id) {
+            return reply(res, { ok: false, error: 'BAD_CALL' })
+          }
+          const parts = service.split('.')
+          haFetch(ha, `/api/services/${parts[0]}/${parts[1]}`, { method: 'POST', body: data })
+            .then(() => reply(res, { ok: true }))
+            .catch((error) => {
+              logger.log('CALL_SERVICE error', service, error)
+              reply(res, { ok: false, error: String((error && error.message) || error) })
             })
           break
         }

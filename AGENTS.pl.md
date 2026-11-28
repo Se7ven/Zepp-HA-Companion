@@ -134,6 +134,7 @@ app.json                # konfiguracja mini-aplikacji (appId, apiVersion, target
 page/
   home/                 # hub + 6 przewijanych swipe'em ekranów widżetów (index.page.js)
   area/                 # lista encji obszaru, pogrupowana po domenach (index.page.js)
+  device/               # karta sterowania światłem/klimatem, otwierana z listy encji (index.page.js)
   i18n/                 # tłumaczenia UI (en-US.po, ru-RU.po, zh-CN.po)
 app-side/
   index.js              # most REST do HA + wykrywanie + synchronizacja ustawień (fetch przez telefon)
@@ -151,7 +152,10 @@ scripts/                # skrypty pomocnicze
 
 Główny przepływ danych: aplikacja ustawień zapisuje `ha_config`/`ha_sync` → serwis app-side
 reaguje przez `onSettingsChange` → `discover()` buforuje `ha_data` → zegarka odpytuje
-`GET_HUB`/`GET_AREA`/`CALL` przez zml.
+`GET_HUB`/`GET_AREA`/`CALL`/`GET_DEVICE`/`CALL_SERVICE` przez zml (`GET_DEVICE` = stan pojedynczej
+encji + atrybuty z białej listy dla karty światła/klimatu; `CALL_SERVICE` = dowolne HA
+`POST /api/services/<domain>/<service>` używane do jasności / temperatury barwowej / temperatury
+docelowej / trybów hvac).
 
 ## Konwencje
 
@@ -170,6 +174,8 @@ reaguje przez `onSettingsChange` → `discover()` buforuje `ha_data` → zegarka
 - [x] `setting/` — ekran ustawień Zepp App (URL HA + token) zapisujący do `settingsStorage`
 - [x] Strona główna → wywołanie `GET_HUB` / `GET_AREA` / `CALL` z `app-side/`
 - [x] Lista encji (obszary → encje pogrupowane po domenach) z przełączaniem
+- [x] Dedykowane karty sterowania światłem/klimatem na zegarku (regulatory jasności i temperatury
+  barwowej, temperatura docelowa, tryby hvac), otwierane z listy encji
 - [x] 6 konfigurowalnych ekranów widżetów (etykieta, rozmiar, pozycja, kształt, kolory dla on/off, akcja)
 - [x] Decyzja: odpytywanie REST (WebSocket w Zepp OS brak); obszary przez `/api/template`
 - [x] Buforowanie i łagodna degradacja, gdy HA jest niedostępny
