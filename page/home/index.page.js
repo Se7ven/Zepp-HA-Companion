@@ -14,7 +14,8 @@ const gettext = (key) => {
     return key
   }
 }
-import { setScrollMode, SCROLL_MODE_SWIPER_HORIZONTAL } from '@zos/page'
+import { setScrollMode, SCROLL_MODE_SWIPER_HORIZONTAL, getSwiperIndex, swipeToIndex } from '@zos/page'
+import { localStorage } from '@zos/storage'
 import { push, replace } from '@zos/router'
 import { log } from '@zos/utils'
 import { BasePage } from '@zeppos/zml/base-page'
@@ -125,6 +126,21 @@ Page(
 
   onInit() {
     logger.log('home onInit')
+    // where the user was when the app last left foreground (widget screen index,
+    // getSwiperIndex is 1-based) and whether to re-open an area after a card
+    try {
+      const idx = parseInt(localStorage.getStorage({ key: 'ha_home_swiper' }), 10)
+      this.state.restoreIdx = isNaN(idx) ? -1 : idx
+    } catch (e) {
+      this.state.restoreIdx = -1
+    }
+    try {
+      const raw = localStorage.getStorage({ key: 'ha_nav_return' })
+      if (raw) {
+        const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw
+        if (parsed && parsed.areaId && (!parsed.ts || Date.now() - parsed.ts < 45000)) this.state.navReturn = parsed
+      }
+    } catch (e) {}
   },
 
   build() {
@@ -313,6 +329,20 @@ Page(
     } catch (e) {
       logger.log('indicator failed: ' + errStr(e))
     }
+    // reopen where the user was: last widget screen, or the area a control card
+    // was opened from (set when the page stack did not survive the card)
+    try {
+      const idx = this.state.restoreIdx
+      if (pageCount > 1 && idx > 1 && idx <= pageCount) swipeToIndex({ index: idx - 1 })
+    } catch (e) {
+      logger.log('swipeToIndex failed: ' + errStr(e))
+    }
+    if (this.state.navReturn) {
+      const target = this.state.navReturn
+      this.state.navReturn = null
+      logger.log('navReturn -> ' + target.areaId)
+      push({ url: 'page/area/index.page', params: { areaId: target.areaId, areaName: target.areaName } })
+    }
     logger.log('render:done')
   },
 
@@ -379,10 +409,12 @@ Page(
     enabledAreas.forEach((areaId) => {
       const name =
         areaId === '__none__' ? gettext('area_none') : (hub.areaNames && hub.areaNames[areaId]) || areaId
-      container.createWidget(widget.BUTTON, {
-        x: px(MARGIN),
+      // inset like the area rows (round screen clips full-width buttons) and
+      // scroll-safe tap: press+release at the same place only
+      const areaBtn = container.createWidget(widget.BUTTON, {
+        x: px(56),
         y: px(y),
-        w: px(PAGE_W - MARGIN * 2),
+        w: px(PAGE_W - 112),
         h: px(88),
         radius: px(20),
         normal_color: COLOR_AREA,
@@ -390,16 +422,23 @@ Page(
         text: name,
         text_size: px(26),
         color: COLOR_TEXT,
-        text_w: px(PAGE_W - MARGIN * 2 - 20),
-        click_func: () => {
-          push({
-            url: 'page/area/index.page',
-            params: { areaId: areaId, areaName: name },
-          })
-        },
+        text_w: px(PAGE_W - 112 - 20),
+      })
+      const downY = { v: -1 }
+      areaBtn.addEventListener(event.CLICK_DOWN, (info) => {
+        downY.v = info && info.y !== undefined ? info.y : -1
+      })
+      areaBtn.addEventListener(event.CLICK_UP, (info) => {
+        const same = downY.v < 0 || !info || info.y === undefined || Math.abs(info.y - downY.v) < 40
+        downY.v = -1
+        if (same) push({ url: 'page/area/index.page', params: { areaId: areaId, areaName: name } })
       })
       y += 88 + GAP
     })
+    // bottom slack so the last area button can scroll to the middle of the screen
+    if (enabledAreas.length) {
+      container.createWidget(widget.TEXT, { x: 0, y: px(y), w: px(2), h: px(260), text: '' })
+    }
   },
 
   renderScreenPage(screen, pageIndex, hub) {
@@ -590,6 +629,10 @@ Page(
 
   onPause() {
     this.stopAutoRefresh()
+    try {
+      const cur = getSwiperIndex()
+      if (cur !== undefined && cur !== null) localStorage.setStorage({ key: 'ha_home_swiper', info: String(cur) })
+    } catch (e) {}
   },
 
   onResume() {
