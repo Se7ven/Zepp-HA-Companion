@@ -21,9 +21,10 @@ ze smartwatchami **Amazfit** działającymi pod systemem **Zepp OS**.
   temperatury barwowej oraz przycisk włącz/wyłącz (3 wiersze); dla klimatu — regulator
   temperatury docelowej i przyciski trybów włącz/wyłącz/auto (2 wiersze).
 - **6 konfigurowalnych ekranów widżetów** — przewijane swipe'em w lewo/prawo od huba. Każdy
-  przycisk konfiguruje się z telefonu: etykieta, kształt, rozmiar, pozycja w siatce, kolor
-  (oddzielnie dla stanu WŁ. i WYŁ.) oraz akcja (auto-przełącz / uruchom / włącz / wyłącz,
-  albo otwarcie karty sterowania światłem/klimatem).
+  przycisk konfiguruje się z telefonu: etykieta, kształt, rozmiar, pozycja w siatce (siatka
+  4x3, 12 slotów), kolor (oddzielnie dla stanu WŁ. i WYŁ.) oraz akcja (auto-przełącz /
+  uruchom / włącz / wyłącz, albo otwarcie karty sterowania światłem/klimatem). Przewijanie nie
+  wywołuje dotknięcia, a zamknięcie karty wraca do tego samego listy obszaru lub ekranu widżetów.
 - **Konfiguracja z telefonu** — w oficjalnej aplikacji Zepp (Ustawienia aplikacji): połączenie
   (URL HA + token), wykrywanie encji, przełączniki obszarów i encji oraz edytor ekranów widżetów.
 

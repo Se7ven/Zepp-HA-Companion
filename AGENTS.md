@@ -85,6 +85,10 @@ the `utils/icons.js` header when regenerating the font.
   A TEXT overlay cannot be styled into a BUTTON, so icon+label are separate TEXT widgets on
   top of the BUTTON; every layer forwards taps and a 500 ms guard debounces duplicates.
 
+- **Widget grid:** buttons live on a 4x3 grid (12 slots, `GEOM_VERSION=2` in `utils/config/constants.js`; legacy 8-slot configs remapped with `floor(old/2)*4+(old%2)*2`).
+- **Scroll-safe taps:** row taps in the area list and hub use CLICK_DOWN/CLICK_UP with a 40 px tolerance, so scrolling never fires a tap.
+- **Return navigation:** opening a light/climate card saves the origin (area id in `ha_nav_return`, widget swiper index in `ha_home_swiper`) immediately before pushing the page; on return the page restores that origin (one-shot `swipeToIndex` with delayed re-assert and `SCROLL_ANIMATION_NONE`).
+
 ## Commands
 
 ```bash
@@ -130,7 +134,7 @@ app.json                # mini-app config (appId, apiVersion, targets, i18n)
 page/
   home/                 # hub + 6 swipeable widget screens (index.page.js)
   area/                 # entity list for one area, grouped by domain (index.page.js)
-  device/               # light/climate control card, opened from the area list (index.page.js)
+  device/               # light/climate control card, opened from an area row or a widget button (index.page.js)
   i18n/                 # UI translations (en-US.po, ru-RU.po, zh-CN.po)
 app-side/
   index.js              # HA REST bridge + discovery + settings sync (fetch via phone)

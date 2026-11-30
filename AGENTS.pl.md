@@ -89,6 +89,10 @@ generowania w nagłówku `utils/icons.js` przy regeneracji czcionki.
   ikona i etykieta to osobne widgety TEXT nad BUTTON; każda warstwa przekazuje dotknięcia,
   a strażnik 500 ms odrzuca duplikaty.
 
+- **Siatka widżetów:** przyciski znajdują się na siatce 4x3 (12 slotów, `GEOM_VERSION=2` w `utils/config/constants.js`; stare 8-slotowe makiety remapowane po `floor(old/2)*4+(old%2)*2`).
+- **Dotknięcia odporne na scroll:** kliknięcia wierszy na liście obszaru i na hubie wykorzystują CLICK_DOWN/CLICK_UP z tolerancją 40 px, więc przewijanie nie wywołuje kliknięcia.
+- **Nawigacja powrotna:** otwierając kartę światła/klimatu, strona zapisuje źródło (id obszaru w `ha_nav_return`, indeks swiperze widżetów w `ha_home_swiper`) bezpośrednio przed przejściem; przy powrocie strona przywraca to źródło (jednorazowy `swipeToIndex` z opóźnionym ponownym potwierdzeniem i `SCROLL_ANIMATION_NONE`).
+
 ## Polecenia
 
 ```bash
@@ -134,7 +138,7 @@ app.json                # konfiguracja mini-aplikacji (appId, apiVersion, target
 page/
   home/                 # hub + 6 przewijanych swipe'em ekranów widżetów (index.page.js)
   area/                 # lista encji obszaru, pogrupowana po domenach (index.page.js)
-  device/               # karta sterowania światłem/klimatem, otwierana z listy encji (index.page.js)
+  device/               # karta sterowania światłem/klimatem, otwierana z wiersza obszaru lub przycisku widżetu (index.page.js)
   i18n/                 # tłumaczenia UI (en-US.po, ru-RU.po, zh-CN.po)
 app-side/
   index.js              # most REST do HA + wykrywanie + synchronizacja ustawień (fetch przez telefon)
