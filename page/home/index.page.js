@@ -14,7 +14,7 @@ const gettext = (key) => {
     return key
   }
 }
-import { setScrollMode, SCROLL_MODE_SWIPER_HORIZONTAL, getSwiperIndex, swipeToIndex } from '@zos/page'
+import { setScrollMode, SCROLL_MODE_SWIPER_HORIZONTAL, getSwiperIndex, swipeToIndex, SCROLL_ANIMATION_NONE } from '@zos/page'
 import { localStorage } from '@zos/storage'
 import { push, replace } from '@zos/router'
 import { log } from '@zos/utils'
@@ -333,7 +333,17 @@ Page(
     // was opened from (set when the page stack did not survive the card)
     try {
       const idx = this.state.restoreIdx
-      if (pageCount > 1 && idx > 1 && idx <= pageCount) swipeToIndex({ index: idx - 1 })
+      if (pageCount > 1 && idx > 1 && idx <= pageCount) {
+        // one-shot: never yank the user back on later refreshes
+        this.state.restoreIdx = -1
+        swipeToIndex({ index: idx - 1, animation: SCROLL_ANIMATION_NONE })
+        // the call can be ignored until the swiper is fully laid out — re-assert once
+        setTimeout(() => {
+          try {
+            swipeToIndex({ index: idx - 1, animation: SCROLL_ANIMATION_NONE })
+          } catch (e) {}
+        }, 300)
+      }
     } catch (e) {
       logger.log('swipeToIndex failed: ' + errStr(e))
     }
@@ -590,6 +600,14 @@ Page(
     const action = ref.cfg.action || 'auto'
     // card actions open the light/climate control card instead of calling HA
     if (action === 'card_light' || action === 'card_climate') {
+      // The page stack may not survive the card; record where to come back to
+      // right now (onPause is not guaranteed on push, but getSwiperIndex is
+      // reliable at this moment).
+      try {
+        let cur = getSwiperIndex()
+        if (cur && typeof cur === 'object') cur = cur.index
+        if (typeof cur === 'number') localStorage.setStorage({ key: 'ha_home_swiper', info: String(cur) })
+      } catch (e) {}
       this.state.cardOpen = true
       push({
         url: 'page/device/index.page',
@@ -630,8 +648,9 @@ Page(
   onPause() {
     this.stopAutoRefresh()
     try {
-      const cur = getSwiperIndex()
-      if (cur !== undefined && cur !== null) localStorage.setStorage({ key: 'ha_home_swiper', info: String(cur) })
+      let cur = getSwiperIndex()
+      if (cur && typeof cur === 'object') cur = cur.index
+      if (typeof cur === 'number') localStorage.setStorage({ key: 'ha_home_swiper', info: String(cur) })
     } catch (e) {}
   },
 
