@@ -295,6 +295,7 @@ Page(
     this.state.legacyGeom = !config.geom
     const screens = (config.screens || []).filter((s) => s.enabled)
     const pageCount = 1 + screens.length
+    this.state.pageCount = pageCount
 
     try {
       setScrollMode({
@@ -331,11 +332,25 @@ Page(
     }
     // reopen where the user was: last widget screen, or the area a control card
     // was opened from (set when the page stack did not survive the card)
+    this.restoreSwiper(this.state.restoreIdx)
+    this.state.restoreIdx = -1
+    if (this.state.navReturn) {
+      const target = this.state.navReturn
+      this.state.navReturn = null
+      logger.log('navReturn -> ' + target.areaId)
+      push({ url: 'page/area/index.page', params: { areaId: target.areaId, areaName: target.areaName } })
+    }
+    logger.log('render:done')
+  },
+
+  // Restore the swiper to a saved 1-based page index (getSwiperIndex is 1-based,
+  // swipeToIndex is 0-based). Used both after a full rebuild (renderInner) and on
+  // onResume when the page survived the card and was NOT rebuilt — in that case the
+  // live swiper silently resets to page 0, so we must re-assert the saved position.
+  restoreSwiper(idx) {
+    const pageCount = this.state.pageCount || 0
     try {
-      const idx = this.state.restoreIdx
       if (pageCount > 1 && idx > 1 && idx <= pageCount) {
-        // one-shot: never yank the user back on later refreshes
-        this.state.restoreIdx = -1
         swipeToIndex({ index: idx - 1, animation: SCROLL_ANIMATION_NONE })
         // the call can be ignored until the swiper is fully laid out — re-assert once
         setTimeout(() => {
@@ -347,13 +362,16 @@ Page(
     } catch (e) {
       logger.log('swipeToIndex failed: ' + errStr(e))
     }
-    if (this.state.navReturn) {
-      const target = this.state.navReturn
-      this.state.navReturn = null
-      logger.log('navReturn -> ' + target.areaId)
-      push({ url: 'page/area/index.page', params: { areaId: target.areaId, areaName: target.areaName } })
+  },
+
+  // read the last saved widget-screen position from storage (1-based)
+  savedSwiperIdx() {
+    try {
+      const idx = parseInt(localStorage.getStorage({ key: 'ha_home_swiper' }), 10)
+      return isNaN(idx) ? -1 : idx
+    } catch (e) {
+      return -1
     }
-    logger.log('render:done')
   },
 
   newPageContainer(pageIndex) {
@@ -658,6 +676,9 @@ Page(
     // returning from an opened control card: button states may have changed there
     if (this.state.cardOpen) {
       this.state.cardOpen = false
+      // the page survived the card, so renderInner did NOT run — the live swiper
+      // has reset to page 0; re-assert the widget screen we opened the card from
+      this.restoreSwiper(this.savedSwiperIdx())
       this.refresh()
       this.startAutoRefresh()
       return
