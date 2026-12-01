@@ -87,7 +87,7 @@ the `utils/icons.js` header when regenerating the font.
 
 - **Widget grid:** buttons live on a 4x3 grid (12 slots, `GEOM_VERSION=2` in `utils/config/constants.js`; legacy 8-slot configs remapped with `floor(old/2)*4+(old%2)*2`).
 - **Scroll-safe taps:** row taps in the area list and hub use CLICK_DOWN/CLICK_UP with a 40 px tolerance, so scrolling never fires a tap.
-- **Return navigation:** opening a light/climate card saves the origin (area id in `ha_nav_return`, widget swiper index in `ha_home_swiper`) immediately before pushing the page; on return the page restores that origin (one-shot `swipeToIndex` with delayed re-assert and `SCROLL_ANIMATION_NONE`).
+- **Return navigation:** opening a light/climate card saves the origin (area id in `ha_nav_return`, widget swiper index in `ha_home_swiper`) immediately before pushing the page. On return the origin is restored in **both** paths: `renderInner` (page was rebuilt) and `onResume` (page survived the push — the live swiper silently resets to page 0, so the saved index must be re-asserted). Restore is a one-shot `swipeToIndex` with delayed re-assert and `SCROLL_ANIMATION_NONE`.
 
 ## Commands
 

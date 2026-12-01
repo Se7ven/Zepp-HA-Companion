@@ -91,7 +91,7 @@ generowania w nagłówku `utils/icons.js` przy regeneracji czcionki.
 
 - **Siatka widżetów:** przyciski znajdują się na siatce 4x3 (12 slotów, `GEOM_VERSION=2` w `utils/config/constants.js`; stare 8-slotowe makiety remapowane po `floor(old/2)*4+(old%2)*2`).
 - **Dotknięcia odporne na scroll:** kliknięcia wierszy na liście obszaru i na hubie wykorzystują CLICK_DOWN/CLICK_UP z tolerancją 40 px, więc przewijanie nie wywołuje kliknięcia.
-- **Nawigacja powrotna:** otwierając kartę światła/klimatu, strona zapisuje źródło (id obszaru w `ha_nav_return`, indeks swiperze widżetów w `ha_home_swiper`) bezpośrednio przed przejściem; przy powrocie strona przywraca to źródło (jednorazowy `swipeToIndex` z opóźnionym ponownym potwierdzeniem i `SCROLL_ANIMATION_NONE`).
+- **Nawigacja powrotna:** otwierając kartę światła/klimatu, strona zapisuje źródło (id obszaru w `ha_nav_return`, indeks swiperze widżetów w `ha_home_swiper`) bezpośrednio przed przejściem. Przy powrocie źródło jest przywracane w **obu** ścieżkach: `renderInner` (strona przebudowana) oraz `onResume` (strona przetrwała przejście — żywy swiper po cichu resetuje się do strony 0, więc zapisany indeks trzeba narzucić ponownie). Przywrócenie to jednorazowy `swipeToIndex` z opóźnionym ponownym potwierdzeniem i `SCROLL_ANIMATION_NONE`.
 
 ## Polecenia
 
