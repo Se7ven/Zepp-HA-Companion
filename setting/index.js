@@ -24,6 +24,18 @@ import { ICON_CHOICES } from '../utils/icons'
  */
 let uiCache = null
 
+/*
+ * Module-level mirror of `ha_config`. Same staleness as uiCache: the props
+ * snapshot (props.settingsStorage.getItem) is STALE until the next re-render,
+ * so a view rendered right after a nav()/saveConfig() in the same event tick
+ * would read pre-write config and show wrong toggle states (observed when
+ * returning directly areaView -> mainView; going via rootView first happened
+ * to refresh the snapshot and masked it). cfgCache keeps the truth in memory —
+ * the module persists across view rebuilds, and every persistence goes through
+ * saveConfig(), which is the single writer of ha_config on the phone.
+ */
+let cfgCache = null
+
 // Editor draft defaults; the in-progress button draft lives in ha_config
 // under '__draft' (NOT in ha_ui): the settings framework reliably delivers
 // config writes back to the next render (the button list itself renders from
@@ -138,24 +150,33 @@ AppSettingsPage({
   /* ----------------------------- plumbing ----------------------------- */
 
   cfg() {
-    const config = readJson(this.props, STORAGE_KEYS.HA_CONFIG, defaultConfig())
-    if (!config.geom) {
-      // migration to the GEOM 2 quarter-grid: remap legacy 2-column slots
-      // (2 -> 4 columns keeps every existing button at its old physical position)
-      ;(config.screens || []).forEach((s) => {
-        ;(s.buttons || []).forEach((b) => {
-          b.slot = Math.floor(b.slot / 2) * 4 + (b.slot % 2) * 2
+    if (!cfgCache) {
+      const config = readJson(this.props, STORAGE_KEYS.HA_CONFIG, defaultConfig())
+      if (!config.geom) {
+        // migration to the GEOM 2 quarter-grid: remap legacy 2-column slots
+        // (2 -> 4 columns keeps every existing button at its old physical position)
+        ;(config.screens || []).forEach((s) => {
+          ;(s.buttons || []).forEach((b) => {
+            b.slot = Math.floor(b.slot / 2) * 4 + (b.slot % 2) * 2
+          })
         })
-      })
-      config.geom = GEOM_VERSION
-      this.props.settingsStorage.setItem(STORAGE_KEYS.HA_CONFIG, JSON.stringify(config))
+        config.geom = GEOM_VERSION
+        this.props.settingsStorage.setItem(STORAGE_KEYS.HA_CONFIG, JSON.stringify(config))
+      }
+      cfgCache = config
     }
-    return config
+    // deep copy: view-level mutations (e.g. areaView ensure-exists) must not
+    // leak into cfgCache without saveConfig — storage stays authoritative
+    return JSON.parse(JSON.stringify(cfgCache))
   },
 
   saveConfig(config) {
     config.rev = (config.rev || 0) + 1
-    this.props.settingsStorage.setItem(STORAGE_KEYS.HA_CONFIG, JSON.stringify(config))
+    const serialized = JSON.stringify(config)
+    // Cache a snapshot of the persisted value, never a live mutable reference:
+    // view-level mutations without saveConfig must not leak into the next render.
+    cfgCache = JSON.parse(serialized)
+    this.props.settingsStorage.setItem(STORAGE_KEYS.HA_CONFIG, serialized)
   },
 
   ui() {

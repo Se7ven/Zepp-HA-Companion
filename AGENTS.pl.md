@@ -197,6 +197,10 @@ docelowej / trybów hvac).
   (filtruj atrybuty stanów encji po stronie serwisu).
 - `settingsStorage` jest tylko po stronie telefonu; w serwisie app-side używaj `settingsLib`
   (`@zeppos/zml/base-side`), nigdy nie importuj tam `@zos/settings`.
+- Odczyty ustawień na telefonie mogą być nieaktualne w jednym ticku zdarzenia: w
+  `setting/index.js` używane są modułowe `uiCache` (`ha_ui`) i `cfgCache` (`ha_config`).
+  Każdy zapis konfiguracji przechodzi przez `saveConfig()`, który odświeża zarówno storage,
+  jak i in-memory snapshot.
 - **Sieć w tle jest niemożliwa dla aplikacji zewnętrznych**: App Service (`app-service/`)
   nie ma `fetch` ani timerów, a usługa app-side żyje tylko podczas sesji strony.
   Maksymalna świeżość danych = cache + odświeżanie na pierwszym planie (≤1 na 5 min).

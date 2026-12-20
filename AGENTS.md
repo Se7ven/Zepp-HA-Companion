@@ -191,6 +191,9 @@ for brightness / color-temp / target-temp / hvac-mode changes).
   entity state attributes server-side).
 - `settingsStorage` is phone-only; in the side service use `settingsLib` (`@zeppos/zml/base-side`),
   never import `@zos/settings` there.
+- Phone settings reads can be stale within one event tick: `setting/index.js` keeps module-level
+  `uiCache` (`ha_ui`) and `cfgCache` (`ha_config`). Every config write goes through `saveConfig()`,
+  which refreshes both storage and the in-memory snapshot.
 - **Background network is impossible for third-party apps**: the App Service (`app-service/`)
   has no `fetch` and no timers, and the app-side service only lives during a page session.
   Max achievable freshness = cache + foreground refresh (≤1 per 5 min). Do not attempt to
