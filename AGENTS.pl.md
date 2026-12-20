@@ -66,7 +66,11 @@ generowania w nagłówku `utils/icons.js` przy regeneracji czcionki.
   i nazwy encji z `GET /api/states`, a przynależność do obszarów z `POST /api/template` (ciało
   żądania) z szablonem Jinja (`area_id()`/`area_name()`), ponieważ rejestr obszarów HA jest inaczej
   niedostępny, a niektóre reverse proxy/WAF odpowiadają **405** na `GET /api/template?template=...`
-  (GET z query tylko jako fallback). Odpowiedź `/api/template` to `text/plain` — **nie parsuj jej jako JSON**.
+  (GET z query только как fallback). Odpowiedź `/api/template` to `text/plain` — **nie parsuj jej jako JSON**.
+- **Nazwy wyświetlane obszarów:** discovery preferuje `GET /api/areas` / rejestr obszarów i w razie
+  potrzeby używa `area_name()` przez `/api/template`. Ręczna nazwa jest zapisana w
+  `ha_config.areas[id].name` i ma priorytet nad HA oraz cache w `GET_HUB` i na stronie głównej.
+  Pusta nazwa przywraca nazwę HA/wyświetlaną nazwę.
 - **Buforowanie i polityka odświeżania:** serwis app-side buforuje ostatnie poprawne odpowiedzi
   huba/obszarów w `settingsStorage.ha_cache` (po stronie telefonu). `GET_HUB`/`GET_AREA` działają
   live-first: przy niedostępności HA zwracane są dane z cache z `cached: true` i `age`,
@@ -197,6 +201,8 @@ docelowej / trybów hvac).
   (filtruj atrybuty stanów encji po stronie serwisu).
 - `settingsStorage` jest tylko po stronie telefonu; w serwisie app-side używaj `settingsLib`
   (`@zeppos/zml/base-side`), nigdy nie importuj tam `@zos/settings`.
+- Endpoint JSON może zwracać `response.body` już sparsowany jako obiekt. Dla `/api/areas` i
+  rejestrów używaj `haFetch()`; nie wywołuj `String()` przed `JSON.parse()`.
 - Odczyty ustawień na telefonie mogą być nieaktualne w jednym ticku zdarzenia: w
   `setting/index.js` używane są modułowe `uiCache` (`ha_ui`) i `cfgCache` (`ha_config`).
   Każdy zapis konfiguracji przechodzi przez `saveConfig()`, który odświeża zarówno storage,

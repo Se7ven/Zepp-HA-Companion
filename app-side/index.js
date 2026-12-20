@@ -165,8 +165,7 @@ async function haAreaMap(ha) {
     logger.log('area template(GET) failed', e)
   }
   try {
-    const raw = await haFetchText(ha, '/api/config/entity_registry/list')
-    const data = JSON.parse(raw)
+    const data = await haFetch(ha, '/api/config/entity_registry/list')
     const entries = (data && data.entities) || (Array.isArray(data) ? data : [])
     const map = {}
     let mapped = 0
@@ -308,24 +307,35 @@ async function discover(ctx) {
     const areaMap = areaRes.map
 
     const areaNames = {}
+    const config = readJson(STORAGE_KEYS.HA_CONFIG, defaultConfig())
     try {
-      // friendly area names: prefer modern GET /api/areas, fall back to a
-      // cheap template call for the unique ids only
+      // Friendly area names: prefer the area registry, fall back to a cheap
+      // template call for the unique ids only. haFetch() handles both JSON
+      // string bodies and objects auto-parsed by the phone bridge.
       const ids = {}
       Object.keys(areaMap).forEach((id) => areaMap[id] && (ids[areaMap[id]] = true))
       const list = Object.keys(ids)
       if (list.length) {
+        let registry = null
         try {
-          const rawAreas = await haFetchText(ha, '/api/areas')
-          const arr = JSON.parse(rawAreas)
-          if (Array.isArray(arr)) {
-            arr.forEach((a) => {
-              if (a && a.area_id && a.name && ids[a.area_id]) areaNames[a.area_id] = a.name
-            })
-          }
+          registry = await haFetch(ha, '/api/areas')
         } catch (e) {
-          logger.log('/api/areas not available, using template', e)
+          logger.log('/api/areas not available, trying area registry', e)
         }
+        if (!Array.isArray(registry) && !(registry && (Array.isArray(registry.areas) || Array.isArray(registry.entries)))) {
+          try {
+            registry = await haFetch(ha, '/api/config/area_registry/list')
+          } catch (e) {
+            logger.log('area registry not available, using template', e)
+          }
+        }
+        let arr = []
+        if (Array.isArray(registry)) arr = registry
+        else if (registry && Array.isArray(registry.areas)) arr = registry.areas
+        else if (registry && Array.isArray(registry.entries)) arr = registry.entries
+        arr.forEach((a) => {
+          if (a && a.area_id && a.name && ids[a.area_id]) areaNames[a.area_id] = a.name
+        })
         const missing = list.filter((id) => !areaNames[id])
         if (missing.length) {
           const t = '{% for a in [' + missing.map((id) => JSON.stringify(id)).join(',') + '] %}{{ a }}|{{ area_name(a) }}\n{% endfor %}'
@@ -333,8 +343,12 @@ async function discover(ctx) {
           try {
             raw = await haPostText(ha, '/api/template', t)
           } catch (e) {
-            logger.log('area names template(POST) failed, trying GET', e)
-            raw = await haFetchText(ha, '/api/template?template=' + encodeURIComponent(t))
+            logger.log('area names template(POST) failed, trying JSON/GET', e)
+            try {
+              raw = await haPost(ha, '/api/template', JSON.stringify({ template: t }), 'application/json')
+            } catch (e2) {
+              raw = await haFetchText(ha, '/api/template?template=' + encodeURIComponent(t))
+            }
           }
           String(raw)
             .split('\n')
@@ -354,6 +368,7 @@ async function discover(ctx) {
     const areas = {}
     const entities = []
     let hidden = 0
+    const configuredAreas = config.areas || {}
     ;(states || []).forEach((s) => {
       // entities hidden in the HA UI (attributes.hidden_at) are noise for the watch lists
       const hiddenAt = s.attributes && s.attributes.hidden_at
@@ -363,7 +378,8 @@ async function discover(ctx) {
       }
       const areaId = areaMap[s.entity_id] || ''
       if (areaId && !areas[areaId]) {
-        areas[areaId] = { id: areaId, name: areaNames[areaId] || areaId }
+        const customName = configuredAreas[areaId] && configuredAreas[areaId].name
+        areas[areaId] = { id: areaId, name: customName || areaNames[areaId] || areaId }
       }
       entities.push({
         e: s.entity_id,
@@ -374,7 +390,10 @@ async function discover(ctx) {
     })
 
     const areaList = Object.keys(areas).map((k) => areas[k])
-    if (entities.some((e) => !e.a)) areaList.push({ id: '__none__', name: 'Unassigned' })
+    if (entities.some((e) => !e.a)) {
+      const customNone = configuredAreas.__none__ && configuredAreas.__none__.name
+      areaList.push({ id: '__none__', name: customNone || 'Unassigned' })
+    }
     areaList.sort((a, b) => (a.name > b.name ? 1 : -1))
 
     writeJson(STORAGE_KEYS.HA_DATA, {
@@ -462,6 +481,12 @@ AppSideService(
               if (!areaNames[k]) areaNames[k] = cache.hub.areaNames[k]
             })
           }
+          // A manual name in ha_config wins over HA discovery and the cache.
+          const configuredAreas = config.areas || {}
+          Object.keys(configuredAreas).forEach((id) => {
+            const customName = configuredAreas[id] && configuredAreas[id].name
+            if (customName) areaNames[id] = customName
+          })
           const wanted = {}
           config.screens.forEach((scr) =>
             (scr.buttons || []).forEach((b) => b.entity && (wanted[b.entity] = true))

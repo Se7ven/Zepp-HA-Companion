@@ -251,3 +251,12 @@ msgstr "Tap to select"
 
 msgid "by_type"
 msgstr "By type"
+
+msgid "rename_area"
+msgstr "Rename area"
+
+msgid "area_name"
+msgstr "Area name"
+
+msgid "area_name_hint"
+msgstr "Leave empty to use the Home Assistant display name"

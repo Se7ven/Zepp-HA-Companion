@@ -435,8 +435,11 @@ Page(
 
     let y = 120
     enabledAreas.forEach((areaId) => {
+      const areaCfg = hub.config && hub.config.areas ? hub.config.areas[areaId] : null
+      const customName = areaCfg && areaCfg.name
       const name =
-        areaId === '__none__' ? gettext('area_none') : (hub.areaNames && hub.areaNames[areaId]) || areaId
+        customName ||
+        (areaId === '__none__' ? gettext('area_none') : (hub.areaNames && hub.areaNames[areaId]) || areaId)
       // inset like the area rows (round screen clips full-width buttons) and
       // scroll-safe tap: press+release at the same place only
       const areaBtn = container.createWidget(widget.BUTTON, {

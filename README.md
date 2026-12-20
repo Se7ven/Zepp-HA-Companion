@@ -16,6 +16,8 @@ with **Amazfit** smartwatches running **Zepp OS**.
 - **Hub screen** — the Home Assistant areas you enable in settings; each opens a list of
   entities grouped by type (lights, switches, scenes, scripts, automations, …) with
   tap-to-toggle.
+- **Friendly area names** — discovery prefers the Home Assistant area display name; you can also
+  rename any area in phone settings (leave the name empty to restore the HA name).
 - **Dedicated light & climate cards** — tapping a `light` or `climate` entity opens a control
   card instead of a plain toggle: lights get brightness and color-temperature steppers plus an
   on/off button (3 rows); climates get a target-temperature stepper and on/off/auto mode

@@ -340,6 +340,12 @@ AppSettingsPage({
 
   /* --------------------------- main screen areas ----------------------- */
 
+  areaDisplayName(area, config) {
+    const custom = config.areas[area.id] && config.areas[area.id].name
+    if (custom) return custom
+    return area.id === '__none__' ? gettext('area_none') : area.name || area.id
+  },
+
   mainView() {
     const data = this.data()
     const config = this.cfg()
@@ -353,7 +359,7 @@ AppSettingsPage({
       const enabledCount = Object.keys(areaCfg.entities || {}).filter((id) => areaCfg.entities[id]).length
       rows.push(
         Section(
-          { title: area.id === '__none__' ? gettext('area_none') : area.name },
+          { title: this.areaDisplayName(area, config) },
           [
             descText(gettext('enabled_entities') + ': ' + enabledCount),
             block([
@@ -372,6 +378,12 @@ AppSettingsPage({
               Button({
                 label: gettext('entities'),
                 onClick: () => this.nav({ view: 'area', areaId: area.id }),
+              }),
+            ]),
+            block([
+              Button({
+                label: gettext('rename_area'),
+                onClick: () => this.openAreaName(area.id),
               }),
             ]),
           ]
@@ -454,9 +466,10 @@ AppSettingsPage({
     const data = this.data()
     const config = this.cfg()
     const area = data && data.areas.filter((a) => a.id === ui.areaId)[0]
+    const areaName = area ? this.areaDisplayName(area, config) : ui.areaId
     const rows = [
       this.back({ view: 'main', areaId: null }),
-      block([Text({ bold: true, style: { fontSize: '16px' } }, [(area ? (area.id === '__none__' ? gettext('area_none') : area.name) : ui.areaId) + ' — ' + gettext('entities_grouped')])], { padding: '8px 0' }),
+      block([Text({ bold: true, style: { fontSize: '16px' } }, [areaName + ' — ' + gettext('entities_grouped')])], { padding: '8px 0' }),
     ]
     if (!data) return View({ style: { padding: '12px 16px' } }, rows)
 
@@ -497,6 +510,110 @@ AppSettingsPage({
         )
       })
     if (rows.length <= 2) rows.push(block([Text({ style: { color: '#888' } }, [gettext('no_entities')])]))
+    return View({ style: { padding: '12px 16px' } }, rows)
+  },
+
+  /* ------------------------ area display name -------------------------- */
+
+  openAreaName(areaId) {
+    const c = this.cfg()
+    const data = this.data()
+    const area = data && data.areas.filter((a) => a.id === areaId)[0]
+    const current = (c.areas[areaId] && c.areas[areaId].name) || (area ? area.name : areaId) || areaId
+    // Like the button editor, the draft and target travel in ha_config: ha_ui
+    // nav payloads are not reliable on the phone runtime.
+    c.__areaNameTarget = areaId
+    c.__areaNameInitial = current
+    c.__areaNameDraft = current
+    this.saveConfig(c)
+    // Seed the settingsKey-backed TextInput; its value props alone are ignored.
+    this.props.settingsStorage.setItem('ha_area_name_edit', current)
+    this.nav({ view: 'areaName', areaId })
+  },
+
+  setAreaNameDraft(value) {
+    const c = this.cfg()
+    c.__areaNameDraft = value
+    this.saveConfig(c)
+  },
+
+  saveAreaName() {
+    const c = this.cfg()
+    const target = c.__areaNameTarget
+    if (!target) {
+      this.nav({ view: 'main', areaId: null })
+      return
+    }
+    // The settingsKey-backed TextInput auto-persists. If the props snapshot is
+    // stale (still the initial value) while onChange updated the config draft,
+    // prefer the draft; otherwise use the freshly auto-persisted value.
+    const saved = this.props.settingsStorage.getItem('ha_area_name_edit')
+    const name = String(
+      typeof saved === 'string' && saved !== c.__areaNameInitial
+        ? saved
+        : c.__areaNameDraft || ''
+    ).trim()
+    if (!c.areas[target]) c.areas[target] = { enabled: false, entities: {} }
+    if (name) c.areas[target].name = name
+    else delete c.areas[target].name // empty restores the HA/display name
+    delete c.__areaNameTarget
+    delete c.__areaNameInitial
+    delete c.__areaNameDraft
+    this.saveConfig(c)
+    this.nav({ view: 'main', areaId: null })
+  },
+
+  cancelAreaName() {
+    const c = this.cfg()
+    delete c.__areaNameTarget
+    delete c.__areaNameInitial
+    delete c.__areaNameDraft
+    this.saveConfig(c)
+    this.nav({ view: 'main', areaId: null })
+  },
+
+  areaNameView() {
+    const c = this.cfg()
+    const target = c.__areaNameTarget
+    const rows = [
+      block([
+        Button({
+          label: gettext('back'),
+          onClick: () => this.cancelAreaName(),
+        }),
+      ]),
+    ]
+    if (!target) {
+      rows.push(block([Text({ style: { color: '#888' } }, [gettext('diag_wait')])]))
+      return View({ style: { padding: '12px 16px' } }, rows)
+    }
+    const data = this.data()
+    const area = data && data.areas.filter((a) => a.id === target)[0]
+    const original = area
+      ? (area.id === '__none__' ? gettext('area_none') : area.name || area.id)
+      : target
+    rows.push(
+      Section(
+        { title: gettext('rename_area') },
+        [
+          descText(original + ' (' + target + ')'),
+          TextInput({
+            label: gettext('area_name'),
+            settingsKey: 'ha_area_name_edit',
+            placeholder: '',
+            onChange: (v) => this.setAreaNameDraft(v),
+          }),
+          descText(gettext('area_name_hint')),
+          block([
+            Button({
+              label: gettext('save'),
+              color: 'primary',
+              onClick: () => this.saveAreaName(),
+            }),
+          ]),
+        ]
+      )
+    )
     return View({ style: { padding: '12px 16px' } }, rows)
   },
 
@@ -787,6 +904,7 @@ AppSettingsPage({
     const view = this.ui().view
     if (view === 'main') return this.mainView()
     if (view === 'area') return this.areaView()
+    if (view === 'areaName') return this.areaNameView()
     if (view === 'screens') return this.screensView()
     if (view === 'button') return this.buttonView()
     if (view === 'picker') return this.pickerView()

@@ -251,3 +251,12 @@ msgstr "Нажмите, чтобы выбрать"
 
 msgid "by_type"
 msgstr "По типу"
+
+msgid "rename_area"
+msgstr "Переименовать локацию"
+
+msgid "area_name"
+msgstr "Название локации"
+
+msgid "area_name_hint"
+msgstr "Оставьте пустым, чтобы использовать название из Home Assistant"

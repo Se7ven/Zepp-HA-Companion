@@ -66,6 +66,10 @@ the `utils/icons.js` header when regenerating the font.
   reverse proxies/WAFs answer **405** to `GET /api/template?template=...` (GET with query works
   only as a fallback).
   The `/api/template` body is `text/plain` — do **not** JSON.parse it.
+- **Area display names:** discovery prefers `GET /api/areas` / the area registry and falls back to
+  `area_name()` through `/api/template`. A manual override lives in `ha_config.areas[id].name`;
+  it wins over HA and cached names in `GET_HUB` and on the home page. An empty override restores
+  the HA/display name.
 - **Caching & refresh policy:** the side service caches the last successful hub/area responses in
   `settingsStorage.ha_cache` (phone-side). `GET_HUB`/`GET_AREA` are live-first: on HA failure the
   cached data is served with `cached: true` + `age`, and the watch shows an amber
@@ -191,6 +195,8 @@ for brightness / color-temp / target-temp / hvac-mode changes).
   entity state attributes server-side).
 - `settingsStorage` is phone-only; in the side service use `settingsLib` (`@zeppos/zml/base-side`),
   never import `@zos/settings` there.
+- JSON endpoints can return `response.body` already parsed as an object. Use `haFetch()` for
+  `/api/areas` and registry endpoints; do not `String()` the body before `JSON.parse()`.
 - Phone settings reads can be stale within one event tick: `setting/index.js` keeps module-level
   `uiCache` (`ha_ui`) and `cfgCache` (`ha_config`). Every config write goes through `saveConfig()`,
   which refreshes both storage and the in-memory snapshot.

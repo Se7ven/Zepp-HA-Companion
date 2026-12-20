@@ -16,6 +16,8 @@ ze smartwatchami **Amazfit** działającymi pod systemem **Zepp OS**.
 - **Ekran główny (hub)** — obszary Home Assistant włączone w ustawieniach; każdy otwiera
   listę encji pogrupowaną po typach (światła, przełączniki, sceny, skrypty, automatyzacje …)
   z przełączaniem po dotknięciu.
+- **Przyjazne nazwy obszarów** — discovery preferuje nazwę wyświetlaną obszaru Home Assistant;
+  dowolny obszar można też przemianować w ustawieniach telefonu (pusta nazwa przywraca nazwę HA).
 - **Dedykowane karty światła i klimatu** — dotknięcie encji `light` lub `climate` otwiera
   kartę sterowania zamiast zwykłego przełącznika: dla światła — regulatory jasności i
   temperatury barwowej oraz przycisk włącz/wyłącz (3 wiersze); dla klimatu — regulator

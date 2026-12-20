@@ -10,7 +10,8 @@ export const STORAGE_KEYS = {
   HA_TOKEN: 'ha_token',
   /** HA base URL, e.g. http://homeassistant.local:8123 (TextInput settingsKey) */
   HA_URL: 'ha_url',
-  /** JSON: the whole watch-side config { rev, areas, screens } (written by Settings App) */
+  /** JSON: the whole watch-side config { rev, areas, screens } (written by Settings App);
+   *  areas[id].name is an optional manual display-name override */
   HA_CONFIG: 'ha_config',
   /** JSON: { ok, message, ts, areasCount, entitiesCount } — last connection/sync status */
   HA_STATUS: 'ha_status',
